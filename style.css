@@ -1,74 +1,95 @@
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+:root {
+  --bg: #fff0f6;
+  --pink: #f53699;
+  --pink-soft: #ffc9e0;
+  --ink: #5c1a3a;
+  --yes: #40c057;
+  --yes-dark: #2b8a3e;
+  --no: #f03e3e;
+  --no-dark: #b02525;
+  --yes-size: 1.8rem;
 }
 
-html {
-  font-size: 62.5%;
-}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { font-size: 62.5%; }
 
 body {
-  background-color: #fff0f6;
-  font-family: "Protest Riot", sans-serif;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background-color: var(--bg);
+  font-family: "Protest Riot", system-ui, sans-serif;
+  color: var(--ink);
+  overflow-x: hidden;
+}
+
+/* floating hearts (flat colours, generated in script.js) */
+.hearts { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+.heart {
+  position: absolute; bottom: -4rem; opacity: 0.55;
+  animation: float-up linear infinite; will-change: transform;
 }
 
 .container {
-  height: 100vh;
-  margin: 0 auto;
-
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-}
-
-.cat-img {
-  width: 30rem;
-  height: 30rem;
-  margin-bottom: 2rem;
+  position: relative; z-index: 1;
+  min-height: 100vh; min-height: 100dvh;
+  padding: 2rem 1.5rem;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.4rem;
 }
 
 .title {
-  font-size: 3.6rem;
-  color: #f53699;
+  font-size: clamp(2.6rem, 8vw, 4.4rem);
+  color: var(--pink);
   text-align: center;
-  margin-bottom: 2rem;
+  animation: drop-in 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
 }
 
-.buttons {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-
-  gap: 1rem;
+.cat-img {
+  width: min(30rem, 72vw); height: auto; aspect-ratio: 1;
+  object-fit: cover; background: #fff;
+  border: 0.5rem solid var(--pink); border-radius: 2.4rem;
+  box-shadow: 1rem 1rem 0 var(--pink-soft);
+  animation: bob 3.2s ease-in-out infinite;
 }
+.cat-img.pop { animation: pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.4), bob 3.2s 0.45s ease-in-out infinite; }
 
 .buttons {
-  padding: 10px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1.6rem;
+  min-height: 7rem;
 }
 
 .btn {
-  padding: 1.5rem 2.5rem;
-  border: none;
-  border-radius: 4px;
-
-  color: white;
-  font-size: 1.6rem;
-  font-weight: 600;
-  cursor: pointer;
-  display: inline-block;
+  padding: 0.8em 1.6em; border: none; border-radius: 1.2rem;
+  color: #fff; font: inherit; font-size: 1.8rem; letter-spacing: 0.02em; cursor: pointer;
+  box-shadow: 0 0.5rem 0 var(--dark);
+  transition: transform 0.12s, box-shadow 0.12s, font-size 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.4), opacity 0.3s;
 }
+.btn:hover:not(:disabled) { transform: translateY(-0.2rem); box-shadow: 0 0.7rem 0 var(--dark); }
+.btn:active:not(:disabled) { transform: translateY(0.4rem); box-shadow: 0 0.1rem 0 var(--dark); }
+.btn:focus-visible, .again:focus-visible { outline: 0.3rem solid var(--ink); outline-offset: 0.3rem; }
+.btn--yes { --dark: var(--yes-dark); background-color: var(--yes); font-size: var(--yes-size); animation: pulse 1.6s ease-in-out infinite; }
+.btn--no { --dark: var(--no-dark); background-color: var(--no); max-width: 90vw; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn--no.shake { animation: shake 0.4s; }
 
-.btn--yes {
-  background-color: #40c057;
+.again {
+  padding: 0.6em 1.4em; border: 0.3rem solid var(--pink); border-radius: 99rem;
+  background: #fff; color: var(--pink); font: inherit; font-size: 1.8rem; cursor: pointer;
+  transition: transform 0.12s, background 0.2s, color 0.2s;
 }
+.again:hover { background: var(--pink); color: #fff; transform: scale(1.05); }
+.again:not([hidden]) { animation: drop-in 0.5s 0.4s both; }
 
-.btn--no {
-  background-color: #f03e3e;
-}
+#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; }
+[hidden] { display: none !important; }
+.pop-text { animation: pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.4); }
 
-.hidden {
-  display: none;
+@keyframes float-up { to { transform: translateY(-115vh) rotate(25deg); } }
+@keyframes drop-in { from { opacity: 0; transform: translateY(-2.4rem) scale(0.95); } }
+@keyframes pop { 0% { transform: scale(0.8) rotate(-4deg); opacity: 0.4; } 60% { transform: scale(1.06) rotate(2deg); } 100% { transform: none; opacity: 1; } }
+@keyframes bob { 50% { transform: translateY(-0.9rem); } }
+@keyframes pulse { 50% { transform: scale(1.06); } }
+@keyframes shake { 25% { transform: translateX(-0.8rem); } 75% { transform: translateX(0.8rem); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }
